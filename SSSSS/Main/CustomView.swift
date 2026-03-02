@@ -1,27 +1,26 @@
 import SwiftUI
 
+/// Capability Patternを使ったView。
+/// stateが持つクロージャ（Capability）を直接呼び出して操作する。
+/// 従来の store.send(.someAction) のようなenum経由のディスパッチは不要。
 struct CustomView: View {
-    @ObservedObject var store: CustomViewState
-
-    init(store: CustomViewState) {
-        self.store = store
-    }
+    var state: CustomViewState
 
     var body: some View {
         ZStack {
             VStack {
                 Divider()
 
-                Text("Count: \(store.state.count)")
+                Text("Count: \(state.count)")
                 buttonView(title: "Increment!") {
-                    store.send(.incrementCount)
+                    state.incrementCount()
                 }
 
                 Divider()
 
                 ScrollView {
                     VStack(spacing: 8) {
-                        ForEach(store.state.posts) { post in
+                        ForEach(state.posts) { post in
                             postView(id: post.id, title: post.title)
                                 .frame(maxWidth: 350, alignment: .leading)
                                 .padding(8)
@@ -31,18 +30,18 @@ struct CustomView: View {
                 .frame(maxHeight: 300)
                 .border(Color.black, width: 2)
                 buttonView(title: "Fetch Post!") {
-                    store.send(.fetchPosts)
+                    state.fetchPosts()
                 }
 
                 Divider()
 
-                if let errorMessage = store.state.errorMessage {
+                if let errorMessage = state.errorMessage {
                     Text("Error: \(errorMessage)")
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            if store.state.isLoading {
+            if state.isLoading {
                 ZStack(alignment: .center) {
                     ProgressView()
                         .controlSize(.large)

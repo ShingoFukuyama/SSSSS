@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 final class ViewController: UIViewController {
-    private let viewStore = CustomViewState()
+    private let viewState = CustomViewState()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -13,7 +13,7 @@ final class ViewController: UIViewController {
     }
 
     private func setupCustomView() {
-        let rootView = CustomView(store: viewStore)
+        let rootView = CustomView(state: viewState)
         let vc = UIHostingController(rootView: rootView)
         vc.willMove(toParent: self)
         view.addSubview(vc.view)

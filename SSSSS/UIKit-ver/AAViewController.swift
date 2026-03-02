@@ -1,10 +1,7 @@
 import UIKit
-import Combine
 
 final class AAViewController: UIViewController {
-    private let viewStore = CustomViewState()
-
-    private var cancellables = Set<AnyCancellable>()
+    private let viewState = CustomViewState()
 
     private lazy var countLabel: UILabel = {
         let label = UILabel(frame: CGRect(x: 0, y: 0, width: 300, height: 60))
@@ -24,23 +21,22 @@ final class AAViewController: UIViewController {
         view.addSubview(countLabel)
         countLabel.center = CGPoint(x: view.center.x, y: 100)
 
-        bindViewState()
+        observeState()
     }
 
-    private func bindViewState() {
-        viewStore.$state
-            .receive(on: RunLoop.main)
-            .sink { [weak self] state in
+    private func observeState() {
+        withObservationTracking {
+            _ = viewState.count
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
                 guard let self else { return }
-                // Example: update UI
-                if let label = self.view.subviews.compactMap({ $0 as? UILabel }).first {
-                    label.text = "Count: \(state.count)"
-                }
+                self.countLabel.text = "Count: \(self.viewState.count)"
+                self.observeState()
             }
-            .store(in: &cancellables)
+        }
     }
 
     @objc private func didTapCountLabel() {
-        viewStore.send(.incrementCount)
+        viewState.incrementCount()
     }
 }
