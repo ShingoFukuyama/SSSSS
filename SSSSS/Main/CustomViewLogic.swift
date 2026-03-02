@@ -1,22 +1,21 @@
-import Foundation
+import SwiftUI
 
-// MARK: - Logic（Capabilityの具体的な実装）
+// MARK: - Logic（ステートレスな振る舞い定義）
 
-/// StateにCapability（振る舞い）を配線するLogic層。
-/// Stateの「何ができるか」に対して「どうやるか」を定義する。
-/// Viewはこの層の存在を知らない。
-@MainActor
-enum CustomViewLogic {
-    static func bind(to state: CustomViewState) {
-        state.incrementCount = { [weak state] in
-            guard let state else { return }
-            state.count += 1
-        }
-        state.fetchPosts = { [weak state] in
-            guard let state else { return }
+/// Stateを@Bindingで受け取り、振る舞いをクロージャとして公開するステートレスなLogic層。
+/// インスタンスは使い捨て（computed propertyで都度生成）。
+/// Viewは logic.increment() のようにクロージャを直接呼び出す。
+struct CustomViewLogic {
+    @Binding var state: CustomViewState
+
+    var incrementCount: () -> Void {
+        { state.count += 1 }
+    }
+
+    var fetchPosts: () -> Void {
+        {
             state.isLoading = true
-            Task { @MainActor [weak state] in
-                guard let state else { return }
+            Task { @MainActor in
                 try? await Task.sleep(for: .seconds(1))
                 let result = await JsonPlaceholder.fetchPosts()
                 switch result {

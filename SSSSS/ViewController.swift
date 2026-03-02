@@ -2,19 +2,16 @@ import SwiftUI
 import UIKit
 
 final class ViewController: UIViewController {
-    private let viewState = CustomViewState()
-
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .orange
 
-        CustomViewLogic.bind(to: viewState)
         setupCustomView()
         // setupAAView()
     }
 
     private func setupCustomView() {
-        let rootView = CustomView(state: viewState)
+        let rootView = CustomView()
         let vc = UIHostingController(rootView: rootView)
         vc.willMove(toParent: self)
         view.addSubview(vc.view)

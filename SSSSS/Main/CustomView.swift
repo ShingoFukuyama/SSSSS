@@ -1,10 +1,14 @@
 import SwiftUI
 
-/// Capability Patternを使ったView。
-/// stateが持つクロージャ（Capability）を直接呼び出して操作する。
-/// 従来の store.send(.someAction) のようなenum経由のディスパッチは不要。
+/// View（Host）。
+/// @Stateで状態を所有し、logicをcomputed propertyで都度生成する。
+/// クロージャを直接呼び出す — enumもsend()も不要。
 struct CustomView: View {
-    var state: CustomViewState
+    @State private var state = CustomViewState()
+
+    var logic: CustomViewLogic {
+        CustomViewLogic(state: $state)
+    }
 
     var body: some View {
         ZStack {
@@ -13,7 +17,7 @@ struct CustomView: View {
 
                 Text("Count: \(state.count)")
                 buttonView(title: "Increment!") {
-                    state.incrementCount()
+                    logic.incrementCount()
                 }
 
                 Divider()
@@ -30,7 +34,7 @@ struct CustomView: View {
                 .frame(maxHeight: 300)
                 .border(Color.black, width: 2)
                 buttonView(title: "Fetch Post!") {
-                    state.fetchPosts()
+                    logic.fetchPosts()
                 }
 
                 Divider()
