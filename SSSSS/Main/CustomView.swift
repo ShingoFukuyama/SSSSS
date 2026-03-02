@@ -1,10 +1,13 @@
 import SwiftUI
 
+/// View（Host）。
+/// @Stateで状態を所有し、logicをcomputed propertyで都度生成する。
+/// クロージャを直接呼び出す — enumもsend()も不要。
 struct CustomView: View {
-    @ObservedObject var store: CustomViewState
+    @State private var state = CustomViewState()
 
-    init(store: CustomViewState) {
-        self.store = store
+    var logic: CustomViewLogic {
+        CustomViewLogic(state: $state)
     }
 
     var body: some View {
@@ -12,16 +15,16 @@ struct CustomView: View {
             VStack {
                 Divider()
 
-                Text("Count: \(store.state.count)")
+                Text("Count: \(state.count)")
                 buttonView(title: "Increment!") {
-                    store.send(.incrementCount)
+                    logic.incrementCount()
                 }
 
                 Divider()
 
                 ScrollView {
                     VStack(spacing: 8) {
-                        ForEach(store.state.posts) { post in
+                        ForEach(state.posts) { post in
                             postView(id: post.id, title: post.title)
                                 .frame(maxWidth: 350, alignment: .leading)
                                 .padding(8)
@@ -31,18 +34,18 @@ struct CustomView: View {
                 .frame(maxHeight: 300)
                 .border(Color.black, width: 2)
                 buttonView(title: "Fetch Post!") {
-                    store.send(.fetchPosts)
+                    logic.fetchPosts()
                 }
 
                 Divider()
 
-                if let errorMessage = store.state.errorMessage {
+                if let errorMessage = state.errorMessage {
                     Text("Error: \(errorMessage)")
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            if store.state.isLoading {
+            if state.isLoading {
                 ZStack(alignment: .center) {
                     ProgressView()
                         .controlSize(.large)
