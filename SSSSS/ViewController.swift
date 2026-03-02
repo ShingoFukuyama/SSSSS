@@ -8,6 +8,7 @@ final class ViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .orange
 
+        CustomViewLogic.bind(to: viewState)
         setupCustomView()
         // setupAAView()
     }

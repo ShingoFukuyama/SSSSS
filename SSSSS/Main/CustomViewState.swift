@@ -21,57 +21,30 @@ import Observation
 //     - enumによるディスパッチやReducerによる解釈が不要
 //     - Viewはクロージャを直接呼び出すだけ
 //
-// 【メリット】
-//   - enumのswitch文やReducerが不要になり、ボイラープレートが大幅に減る
-//   - クロージャは差し替え可能なので、テスト時にモックを注入しやすい
-//   - Swiftのクロージャ・関数を活用した、言語に自然なアプローチ
-//   - SwiftUIの@Observableと相性が良い（Combine不要）
-//
-// 【このファイルの構造】
-//   - 状態プロパティ: count, isLoading, posts, errorMessage（UIが参照するデータ）
-//   - Capabilities: incrementCount, fetchPosts（振る舞いを表すクロージャ）
-//   - init()内でCapabilityの実装を定義（差し替え可能な設計）
+// 【State と Logic の分離】
+//   - State: 純粋なデータ（表示用プロパティ）+ Capabilityのシグネチャ（クロージャ型）
+//   - Logic: Capabilityの具体的な実装（Stateへのクロージャ配線）
+//   - Viewは State だけを知っていればよく、Logic の存在を意識しない
+//   - テスト時は Logic を差し替えるか、State のクロージャを直接モックできる
 //
 // 参考: https://medium.com/@redhotbits/tca-architecture-a-glorified-antipattern-5ad356ea39c8
 // =============================================================================
 
+// MARK: - State（純粋なデータ + Capabilityのインターフェース）
+
+/// Viewが参照する状態とCapability（クロージャ）を保持する。
+/// ロジックの実装は含まず、何ができるか（シグネチャ）だけを定義する。
 @MainActor
 @Observable
 final class CustomViewState {
-    // 状態プロパティ: Viewが参照する表示用データ
+    // 表示用データ
     var count = 0
     var isLoading = false
     var posts: [JsonPlaceholder.Post] = []
     var errorMessage: String?
 
-    // MARK: - Capabilities（ケイパビリティ）
-    // 振る舞いをクロージャとして公開する。
-    // Viewはこれらを直接呼び出すだけでよく、Actionの種類を知る必要がない。
-    // テスト時にはクロージャを差し替えることでモック化が容易になる。
-
+    // Capabilities（振る舞いのインターフェース）
+    // デフォルトは空実装。Logic層が具体的な振る舞いを注入する。
     var incrementCount: () -> Void = {}
     var fetchPosts: () -> Void = {}
-
-    init() {
-        incrementCount = { [weak self] in
-            guard let self else { return }
-            self.count += 1
-        }
-        fetchPosts = { [weak self] in
-            guard let self else { return }
-            self.isLoading = true
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                try? await Task.sleep(for: .seconds(1))
-                let result = await JsonPlaceholder.fetchPosts()
-                switch result {
-                case let .success(posts):
-                    self.posts = posts
-                case let .failure(error):
-                    self.errorMessage = error.errorDescription
-                }
-                self.isLoading = false
-            }
-        }
-    }
 }

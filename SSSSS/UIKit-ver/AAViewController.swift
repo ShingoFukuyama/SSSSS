@@ -18,6 +18,7 @@ final class AAViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .orange
 
+        CustomViewLogic.bind(to: viewState)
         view.addSubview(countLabel)
         countLabel.center = CGPoint(x: view.center.x, y: 100)
 
